@@ -762,8 +762,8 @@ export const Sidebar: React.FC = () => {
           className={`flex-1 overflow-y-auto px-2 pb-4 ${
             !isCollapsed && (sidebarViewMode === 'grid' || sidebarViewMode === 'large-grid')
               ? sidebarViewMode === 'large-grid'
-                ? 'grid grid-cols-2 gap-3 content-start'
-                : 'grid grid-cols-2 lg:grid-cols-3 gap-2 content-start'
+                ? 'grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2.5 content-start'
+                : 'grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 content-start'
               : sidebarViewMode === 'compact'
               ? 'space-y-0.5'
               : 'space-y-1'

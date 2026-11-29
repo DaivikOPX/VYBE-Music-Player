@@ -695,7 +695,7 @@ export const MainViewport: React.FC = () => {
                       <div
                         className={
                           settings.viewMode === 'list'
-                            ? 'grid grid-cols-1 md:grid-cols-2 gap-2'
+                            ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3'
                             : 'flex gap-3 overflow-x-auto snap-x no-scrollbar pb-2 md:pb-0 md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 md:gap-3.5 [&>*]:w-36 [&>*]:shrink-0 [&>*]:snap-start md:[&>*]:w-auto'
                         }
                       >
@@ -770,7 +770,7 @@ export const MainViewport: React.FC = () => {
                     <div
                       className={
                         settings.viewMode === 'list'
-                          ? 'grid grid-cols-1 md:grid-cols-2 gap-2'
+                          ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3'
                           : 'flex gap-3 overflow-x-auto snap-x no-scrollbar pb-2 md:pb-0 md:grid md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 md:gap-3.5 [&>*]:w-36 [&>*]:shrink-0 [&>*]:snap-start md:[&>*]:w-auto'
                       }
                     >
@@ -846,7 +846,7 @@ export const MainViewport: React.FC = () => {
                       ref={artistsScrollRef}
                       className={
                         settings.viewMode === 'list'
-                          ? 'grid grid-cols-1 md:grid-cols-2 gap-2'
+                          ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3'
                           : 'flex gap-3.5 overflow-x-auto scroll-smooth snap-x no-scrollbar pb-2 [&>*]:w-36 sm:[&>*]:w-44 [&>*]:shrink-0 [&>*]:snap-start'
                       }
                     >

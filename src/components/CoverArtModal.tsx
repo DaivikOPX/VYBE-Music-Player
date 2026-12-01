@@ -43,28 +43,6 @@ export const CoverArtModal: React.FC<CoverArtModalProps> = ({
   const [writeToDisk, setWriteToDisk] = useState(true);
   const [enrichMetadata, setEnrichMetadata] = useState(true);
 
-  // Initialize clean fields whenever the modal opens
-  useEffect(() => {
-    if (isOpen) {
-      const rawArtist = initialArtist || firstTrack?.artist || '';
-      const rawAlbum = initialAlbum || albumName || firstTrack?.album || '';
-      const rawTitle = isSingleTrack ? firstTrack?.title || '' : '';
-
-      const cleanArt = isGenericArtist(rawArtist) ? '' : rawArtist;
-      const cleanAlb = isGenericAlbum(rawAlbum) ? '' : rawAlbum;
-      const cleanTit = rawTitle;
-
-      setArtist(cleanArt);
-      setAlbum(cleanAlb);
-      setTitle(cleanTit);
-      setCandidates([]);
-      setSelectedMatch(null);
-      setErrorMsg(null);
-
-      void executeSearch(cleanArt, cleanAlb, cleanTit);
-    }
-  }, [isOpen, initialArtist, initialAlbum, albumName, tracks, isSingleTrack, firstTrack]);
-
   const executeSearch = useCallback(
     async (artName: string, albName: string, titName: string) => {
       const queryArt = artName.trim();
@@ -105,6 +83,28 @@ export const CoverArtModal: React.FC<CoverArtModalProps> = ({
     },
     []
   );
+
+  // Initialize clean fields whenever the modal opens
+  useEffect(() => {
+    if (isOpen) {
+      const rawArtist = initialArtist || firstTrack?.artist || '';
+      const rawAlbum = initialAlbum || albumName || firstTrack?.album || '';
+      const rawTitle = isSingleTrack ? firstTrack?.title || '' : '';
+
+      const cleanArt = isGenericArtist(rawArtist) ? '' : rawArtist;
+      const cleanAlb = isGenericAlbum(rawAlbum) ? '' : rawAlbum;
+      const cleanTit = rawTitle;
+
+      setArtist(cleanArt);
+      setAlbum(cleanAlb);
+      setTitle(cleanTit);
+      setCandidates([]);
+      setSelectedMatch(null);
+      setErrorMsg(null);
+
+      void executeSearch(cleanArt, cleanAlb, cleanTit);
+    }
+  }, [isOpen, initialArtist, initialAlbum, albumName, tracks, isSingleTrack, firstTrack, executeSearch]);
 
   if (!isOpen) return null;
 

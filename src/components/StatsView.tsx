@@ -130,9 +130,9 @@ export const StatsView: React.FC = () => {
     const weekCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
     let daily = { sec: 0, plays: 0 };
-    let weekly = { sec: 0, plays: 0 };
-    let monthly = { sec: 0, plays: 0 };
-    let yearly = { sec: 0, plays: 0 };
+    const weekly = { sec: 0, plays: 0 };
+    const monthly = { sec: 0, plays: 0 };
+    const yearly = { sec: 0, plays: 0 };
 
     for (const [day, entry] of Object.entries(listeningStats.dailyListening || {})) {
       if (day === todayKey) daily = entry;

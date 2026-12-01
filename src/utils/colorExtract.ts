@@ -29,7 +29,7 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   if (max === min) return [0, 0, l];
   const d = max - min;
   const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-  let h = 0;
+  let h: number;
   if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
   else if (max === gn) h = (bn - rn) / d + 2;
   else h = (rn - gn) / d + 4;
@@ -128,27 +128,28 @@ export function buildVibrantPaletteFromHex(hex: string): AccentPalette {
 /**
  * Extracts both a rich dark-UI mood background color and a vivid, high-contrast UI accent color.
  */
-export function extractAccentPalette(imageUrl: string): Promise<AccentPalette> {
-  if (!imageUrl) return Promise.resolve(DEFAULT_ACCENT_PALETTE);
-  if (paletteCache.has(imageUrl)) return Promise.resolve(paletteCache.get(imageUrl)!);
+export async function extractAccentPalette(imageUrl: string): Promise<AccentPalette> {
+  if (!imageUrl) return DEFAULT_ACCENT_PALETTE;
+  if (paletteCache.has(imageUrl)) return paletteCache.get(imageUrl)!;
 
-  return new Promise(async resolve => {
-    let sourceUrl = imageUrl;
-    let isCreatedBlob = false;
+  let sourceUrl = imageUrl;
+  let isCreatedBlob = false;
 
-    // For external or local-art images, fetch as blob to guarantee clean CORS-free canvas extraction
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('local-art://')) {
-      try {
-        const res = await fetch(imageUrl);
-        if (res.ok) {
-          const blob = await res.blob();
-          sourceUrl = URL.createObjectURL(blob);
-          isCreatedBlob = true;
-        }
-      } catch {
-        // Fallback to direct URL if fetch blocked
+  // For external or local-art images, fetch as blob to guarantee clean CORS-free canvas extraction
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://') || imageUrl.startsWith('local-art://')) {
+    try {
+      const res = await fetch(imageUrl);
+      if (res.ok) {
+        const blob = await res.blob();
+        sourceUrl = URL.createObjectURL(blob);
+        isCreatedBlob = true;
       }
+    } catch {
+      // Fallback to direct URL if fetch blocked
     }
+  }
+
+  return new Promise(resolve => {
 
     const img = new Image();
     img.crossOrigin = 'anonymous';

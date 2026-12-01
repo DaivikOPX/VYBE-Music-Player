@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronUp, Check, Laptop, Music, Sliders, Timer, Maximize2 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
+import { useProgress } from '../context/ProgressContext';
 import { CONNECT_DEVICES } from '../data/mockData';
 import { AudioToolsPopover } from './AudioToolsPopover';
 import {
@@ -22,6 +23,7 @@ import {
 } from './SpotifyIcons';
 
 export const PlayerBar: React.FC = () => {
+  const { currentTime, duration } = useProgress();
   const {
     currentTrack,
     activePlaylistId,
@@ -31,8 +33,6 @@ export const PlayerBar: React.FC = () => {
     toggleLikeTrack,
     isPlaying,
     togglePlay,
-    currentTime,
-    duration,
     beginScrub,
     commitScrub,
     volume,

@@ -16,6 +16,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
+import { useQueueEstimate } from '../context/ProgressContext';
 import { CheckCircleIcon, PlusCircleIcon, Play16Icon } from './SpotifyIcons';
 import { TiltedCard, SpotlightCard } from './reactbits';
 
@@ -79,8 +80,6 @@ export const RightDrawer: React.FC = () => {
     shuffleQueue,
     reverseQueue,
     saveQueueAsPlaylist,
-    queueRemainingSec,
-    queueEstimatedEndTime,
     sleepTimer,
     startSleepTimer,
     sleepRemainingSec,
@@ -92,6 +91,12 @@ export const RightDrawer: React.FC = () => {
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [queueTab, setQueueTab] = useState<'queue' | 'recent'>('queue');
   const [showTimerMenu, setShowTimerMenu] = useState(false);
+
+  const { remainingSec: queueRemainingSec, estimatedEndTime: queueEstimatedEndTime } = useQueueEstimate(
+    currentTrack?.duration || 0,
+    queue,
+    Boolean(currentTrack)
+  );
 
   if (!isRightDrawerOpen) return null;
 

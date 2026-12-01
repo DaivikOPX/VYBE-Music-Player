@@ -3,6 +3,7 @@ import { X, Minimize2, ChevronDown, Music, Upload, Sliders, Keyboard, Plus, BarC
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { PlayerProvider, usePlayer } from './context/PlayerContext';
+import { getProgressSnapshot, useProgress, useQueueEstimate } from './context/ProgressContext';
 import { TopNav } from './components/TopNav';
 import { Sidebar } from './components/Sidebar';
 import { MainViewport } from './components/MainViewport';
@@ -51,6 +52,77 @@ const SHORTCUTS_LIST = [
   { keys: '?  or  Ctrl + /', desc: 'Open / close shortcuts' },
 ];
 
+const formatDurationSec = (sec: number) => {
+  if (!Number.isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+};
+
+const MobileScrubber: React.FC<{
+  beginScrub: () => void;
+  commitScrub: (seconds: number) => void;
+}> = ({ beginScrub, commitScrub }) => {
+  const { currentTime, duration } = useProgress();
+  const [scrubbing, setScrubbing] = useState(false);
+  const [scrubVal, setScrubVal] = useState(0);
+  const displayTime = scrubbing ? scrubVal : currentTime;
+  const progressPct = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
+
+  return (
+    <div>
+      <div className="relative h-4 flex items-center">
+        <div className="w-full h-1 bg-white/25 rounded-full overflow-hidden">
+          <div className="h-full bg-white rounded-full" style={{ width: `${progressPct}%` }} />
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={duration > 0 ? duration : 100}
+          step={0.1}
+          value={Math.min(displayTime, duration > 0 ? duration : 100)}
+          onPointerDown={() => {
+            setScrubbing(true);
+            setScrubVal(currentTime);
+            beginScrub();
+          }}
+          onChange={e => setScrubVal(Number(e.target.value))}
+          onPointerUp={e => {
+            const v = Number((e.target as HTMLInputElement).value);
+            setScrubbing(false);
+            commitScrub(v);
+          }}
+          className="absolute inset-0 w-full h-full opacity-0"
+        />
+      </div>
+      <div className="flex justify-between text-xs text-spotify-muted tabular-nums mt-1">
+        <span>{formatDurationSec(displayTime)}</span>
+        <span>{formatDurationSec(duration)}</span>
+      </div>
+    </div>
+  );
+};
+
+const MobileQueueRemaining: React.FC<{
+  currentTrackDuration: number;
+  queue: ReadonlyArray<{ duration?: number }>;
+  hasCurrentTrack: boolean;
+}> = ({ currentTrackDuration, queue, hasCurrentTrack }) => {
+  const { remainingSec, estimatedEndTime } = useQueueEstimate(
+    currentTrackDuration,
+    queue,
+    hasCurrentTrack
+  );
+  if (remainingSec <= 0) return null;
+  return (
+    <p className="text-[11px] text-spotify-muted">
+      {Math.ceil(remainingSec / 60)} min left
+      {estimatedEndTime &&
+        ` • Ends at ${estimatedEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+    </p>
+  );
+};
+
 const SpotifyShell: React.FC = () => {
   const {
     currentTrack,
@@ -58,8 +130,6 @@ const SpotifyShell: React.FC = () => {
     togglePlay,
     nextTrack,
     prevTrack,
-    currentTime,
-    duration,
     seek,
     beginScrub,
     commitScrub,
@@ -97,8 +167,6 @@ const SpotifyShell: React.FC = () => {
     shuffleQueue,
     reverseQueue,
     saveQueueAsPlaylist,
-    queueRemainingSec,
-    queueEstimatedEndTime,
     sleepTimer,
     startSleepTimer,
     sleepRemainingSec,
@@ -115,8 +183,6 @@ const SpotifyShell: React.FC = () => {
     updatePlaylistCover,
   } = usePlayer();
 
-  const [mobileScrubbing, setMobileScrubbing] = useState(false);
-  const [mobileScrubVal, setMobileScrubVal] = useState(0);
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [mobileQueueOpen, setMobileQueueOpen] = useState(false);
   const [mobileCreateOpen, setMobileCreateOpen] = useState(false);
@@ -210,12 +276,18 @@ const SpotifyShell: React.FC = () => {
         setIsTheaterMode(!isTheaterMode);
         return;
       }
-      if (e.key === 'ArrowRight' && duration > 0) {
-        e.preventDefault();
-        seek(Math.min(duration, currentTime + 5));
-      } else if (e.key === 'ArrowLeft' && duration > 0) {
-        e.preventDefault();
-        seek(Math.max(0, currentTime - 5));
+      if (e.key === 'ArrowRight') {
+        const { currentTime: t, duration: d } = getProgressSnapshot();
+        if (d > 0) {
+          e.preventDefault();
+          seek(Math.min(d, t + 5));
+        }
+      } else if (e.key === 'ArrowLeft') {
+        const { currentTime: t, duration: d } = getProgressSnapshot();
+        if (d > 0) {
+          e.preventDefault();
+          seek(Math.max(0, t - 5));
+        }
       } else if (e.key === 's' || e.key === 'S') {
         toggleShuffle();
       } else if (e.key === 'r' || e.key === 'R') {
@@ -237,8 +309,6 @@ const SpotifyShell: React.FC = () => {
     setIsTheaterMode,
     tracks,
     playTrack,
-    duration,
-    currentTime,
     seek,
     toggleShuffle,
     cycleRepeat,
@@ -250,17 +320,9 @@ const SpotifyShell: React.FC = () => {
     clearAbLoop,
     settings.zoomLevel,
     updateAudioSettings,
+    navigate,
   ]);
 
-  const formatTime = (sec: number) => {
-    if (!Number.isFinite(sec) || sec < 0) return '0:00';
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
-
-  const displayTime = mobileScrubbing ? mobileScrubVal : currentTime;
-  const progressPct = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
   const isLiked = currentTrack ? likedTrackIds.includes(currentTrack.id) : false;
 
   const isExternalFileDrag = (e: React.DragEvent) =>
@@ -632,36 +694,7 @@ const SpotifyShell: React.FC = () => {
             </div>
 
             {/* Mobile Scrubber */}
-            <div>
-              <div className="relative h-4 flex items-center">
-                <div className="w-full h-1 bg-white/25 rounded-full overflow-hidden">
-                  <div className="h-full bg-white rounded-full" style={{ width: `${progressPct}%` }} />
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={duration > 0 ? duration : 100}
-                  step={0.1}
-                  value={Math.min(displayTime, duration > 0 ? duration : 100)}
-                  onPointerDown={() => {
-                    setMobileScrubbing(true);
-                    setMobileScrubVal(currentTime);
-                    beginScrub();
-                  }}
-                  onChange={e => setMobileScrubVal(Number(e.target.value))}
-                  onPointerUp={e => {
-                    const v = Number((e.target as HTMLInputElement).value);
-                    setMobileScrubbing(false);
-                    commitScrub(v);
-                  }}
-                  className="absolute inset-0 w-full h-full opacity-0"
-                />
-              </div>
-              <div className="flex justify-between text-xs text-spotify-muted tabular-nums mt-1">
-                <span>{formatTime(displayTime)}</span>
-                <span>{formatTime(duration)}</span>
-              </div>
-            </div>
+            <MobileScrubber beginScrub={beginScrub} commitScrub={commitScrub} />
 
             {/* Mobile Controls */}
             <div className="flex items-center justify-between px-2">
@@ -740,12 +773,11 @@ const SpotifyShell: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-base font-bold text-white">Playback Queue ({queue.length})</h3>
-                    {queueRemainingSec > 0 && (
-                      <p className="text-[11px] text-spotify-muted">
-                        {Math.ceil(queueRemainingSec / 60)} min left
-                        {queueEstimatedEndTime && ` • Ends at ${queueEstimatedEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-                      </p>
-                    )}
+                    <MobileQueueRemaining
+                      currentTrackDuration={currentTrack?.duration || 0}
+                      queue={queue}
+                      hasCurrentTrack={Boolean(currentTrack)}
+                    />
                   </div>
                   <div className="flex items-center gap-2">
                     {queue.length > 0 && (

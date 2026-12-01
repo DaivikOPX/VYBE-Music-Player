@@ -67,18 +67,24 @@ export const VirtualizedTrackList: React.FC<VirtualizedTrackListProps> = ({
 
     updateMeasurements();
 
+    let rafId = 0;
     const onScroll = () => {
-      if (scrollParent) {
-        setScrollTop(scrollParent.scrollTop);
-      } else {
-        setScrollTop(window.scrollY);
-      }
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (scrollParent) {
+          setScrollTop(scrollParent.scrollTop);
+        } else {
+          setScrollTop(window.scrollY);
+        }
+      });
     };
 
     target.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', updateMeasurements);
 
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       target.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', updateMeasurements);
     };

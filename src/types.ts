@@ -158,7 +158,6 @@ export interface AudioSettings {
   audioBalance?: number;
   privateSession?: boolean;
   customEqPresets?: Record<string, number[]>;
-  lightMode?: boolean;
   viewMode?: 'grid' | 'list';
   desktopNotifications?: boolean;
   startOnBoot?: boolean;

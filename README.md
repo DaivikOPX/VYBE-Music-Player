@@ -48,7 +48,7 @@ Whether you are listening to lossless FLACs, mastering with our 6-band biquad pa
 
 ### 🎧 Studio Audio Engine
 * **Lossless Audio Decode**: Native, Bit-perfect playback for **FLAC, MP3, WAV, AAC, M4A, OGG, OPUS, and AIFF**.
-* **Real-Time 6-Band Parametric Equalizer**: Web Audio API Biquad filter processing at `60Hz`, `150Hz`, `400Hz`, `1kHz`, `2.4kHz`, and `15kHz` with gain ranging from `-12dB` to `+12dB`.
+* **Real-Time 6-Band Parametric Equalizer**: Web Audio API Biquad filter processing at `60Hz`, `170Hz`, `400Hz`, `1kHz`, `3kHz`, and `10kHz` with gain ranging from `-12dB` to `+12dB`.
 * **Zero-Latency Crossfade**: Linear/equal-power dual-gain crossfading from `0s` up to `12s`.
 * **A–B Looper**: Instant boundary looping (`[A]`, `[B]`, `Clear`) for musicians, transcribers, and beat analysis.
 * **Pitch-Preserving Variable Speed**: Smooth playback rate adjustment from `0.5x` to `2.0x` without vocal pitch distortion.
@@ -81,7 +81,7 @@ VYBE is engineered around a **100% unified, shared codebase philosophy**. Rather
                           │   • Web Audio API DSP Graph    │
                           │   • 6-Band Parametric EQ       │
                           │   • Synced Karaoke LRC Engine  │
-                          │   • IndexedDB Local Storage    │
+                          │   • IndexedDB (Audio) & Local State│
                           │   • Frosted Glassmorphism UI   │
                           └────────────────────────────────┘
                                            │
@@ -152,10 +152,10 @@ npm install
 
 ```bash
 # Launch Vite Web Dev Server
-npm run dev
+npm run dev:web
 
 # Launch Desktop App (Electron)
-npm run desktop
+npm run dev
 ```
 
 ### Building for Production
@@ -164,14 +164,11 @@ npm run desktop
 # Production Web Build
 npm run build
 
-# Standalone Windows Executable / Portable (.exe)
-npm run desktop:portable
-
-# Packaged Windows Directory
-npm run desktop:build
+# Portable Windows Executable (VYBE Setup.exe)
+npm run build:exe
 
 # Sync to Android (Capacitor)
-npm run android:sync
+npx cap sync android
 ```
 
 ---

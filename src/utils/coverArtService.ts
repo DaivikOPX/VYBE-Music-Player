@@ -155,7 +155,7 @@ export function isMessyOrGenericTitle(title?: string): boolean {
   if (/^\s*(?:cd\s*\d+[\s.-]*)?(?:\d{1,2}[-_])?\d{1,3}[\s._-]+/i.test(title)) return true;
   // Check if it contains YouTube junk like [Official Video], (Audio), (Lyrics), etc.
   if (
-    /[\(\[](?:official\s*(?:video|audio|music\s*video|visualizer)|lyric\s*video|lyrics|hd|4k|320\s*kbps)[\)\]]/i.test(
+    /[([](?:official\s*(?:video|audio|music\s*video|visualizer)|lyric\s*video|lyrics|hd|4k|320\s*kbps)[)\]]/i.test(
       title
     )
   ) {
@@ -180,12 +180,12 @@ export function sanitizeTrackTitle(title: string): string {
 
   // Strip common YouTube / audio tags in parentheses or brackets
   clean = clean.replace(
-    /\s*[\(\[](?:official\s*(?:video|audio|music\s*video|lyric\s*video|visualizer|mv|hd\s*video)|lyrics?|audio|video|remastered(?:\s*\d{4})?|remaster|hq|hd|4k|1080p|720p|320\s*kbps|bonus\s*track|explicit|clean|radio\s*edit|live\s*(?:at\s*[^)\]]*)?|studio\s*version)[\)\]]/gi,
+    /\s*[([](?:official\s*(?:video|audio|music\s*video|lyric\s*video|visualizer|mv|hd\s*video)|lyrics?|audio|video|remastered(?:\s*\d{4})?|remaster|hq|hd|4k|1080p|720p|320\s*kbps|bonus\s*track|explicit|clean|radio\s*edit|live\s*(?:at\s*[^)\]]*)?|studio\s*version)[)\]]/gi,
     ''
   );
 
   // Strip featured artists from title to maximize search match
-  clean = clean.replace(/\s*[\(\[]?(?:feat\.?|ft\.?)\s+[^)\]]+[\)\]]?/gi, '');
+  clean = clean.replace(/\s*[([]?(?:feat\.?|ft\.?)\s+[^)\]]+[)\]]?/gi, '');
 
   // If title is "Artist - Title", return just Title
   const dashIdx = clean.indexOf(' - ');
@@ -325,7 +325,7 @@ function scoreCandidate(
 
   let titleScore = 0;
   let artistScore = 0;
-  let albumScore = 0;
+  let albumScore: number;
 
   const hasQueryTitle = Boolean(query.title);
   const hasQueryArtist = Boolean(query.artist && !isGenericArtist(query.artist));
@@ -400,7 +400,17 @@ export async function searchOnlineCoverArt(params: {
   const candidates: CoverArtMatch[] = [];
   const seenCandidates = new Set<string>();
 
-  const processItunesResults = (results: any[]) => {
+  interface ItunesSearchResult {
+    artworkUrl100?: string;
+    collectionName?: string;
+    trackName?: string;
+    artistName?: string;
+    primaryGenreName?: string;
+    releaseDate?: string;
+    trackNumber?: number;
+  }
+
+  const processItunesResults = (results: ItunesSearchResult[]) => {
     if (!Array.isArray(results)) return;
     for (const match of results) {
       if (!match?.artworkUrl100) continue;

@@ -14,14 +14,15 @@ import {
   X
 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
+import { useProgress } from '../context/ProgressContext';
 import { FluidAurora, ShinyText } from './reactbits';
 import { parseLrcText } from '../utils/lrcParser';
 import { extractAccentPalette, getSpotifyTrackFallback } from '../utils/colorExtract';
 
 export const LyricsView: React.FC = () => {
+  const { currentTime } = useProgress();
   const {
     currentTrack,
-    currentTime,
     seek,
     settings,
     isFetchingLyrics,

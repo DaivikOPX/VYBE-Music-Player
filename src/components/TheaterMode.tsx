@@ -14,6 +14,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
+import { useProgress } from '../context/ProgressContext';
 import { TheaterVisualizer } from './TheaterVisualizer';
 import {
   Play16Icon,
@@ -34,11 +35,10 @@ const formatTime = (sec: number) => {
 };
 
 export const TheaterMode: React.FC = () => {
+  const { currentTime, duration } = useProgress();
   const {
     currentTrack,
     isPlaying,
-    currentTime,
-    duration,
     seek,
     togglePlay,
     nextTrack,

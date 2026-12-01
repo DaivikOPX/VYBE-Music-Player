@@ -174,7 +174,16 @@ export async function loadPersistedState(): Promise<PersistedAppState | null> {
   }
   try {
     const raw = localStorage.getItem(LS_STATE_KEY);
-    return raw ? (JSON.parse(raw) as PersistedAppState) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      typeof (parsed as PersistedAppState).version !== 'number'
+    ) {
+      return null;
+    }
+    return parsed as PersistedAppState;
   } catch {
     return null;
   }
@@ -188,6 +197,15 @@ export async function savePersistedState(state: PersistedAppState): Promise<void
   try {
     localStorage.setItem(LS_STATE_KEY, JSON.stringify(state));
   } catch {
-    // ignore quota errors
+    // Quota exceeded: strip heavy cached lyrics and retry once before warning
+    try {
+      const trimmed: PersistedAppState = {
+        ...state,
+        cachedTracks: state.cachedTracks?.map(({ lyrics: _lyrics, ...rest }) => rest),
+      };
+      localStorage.setItem(LS_STATE_KEY, JSON.stringify(trimmed));
+    } catch (err) {
+      console.warn('[VYBE Storage] Failed to persist state (quota exceeded):', err);
+    }
   }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X, RefreshCw, Wand2, Image as ImageIcon, Trash2 } from 'lucide-react';
 
@@ -63,7 +63,7 @@ export const PlaylistCoverModal: React.FC<PlaylistCoverModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const renderCanvas = () => {
+  const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -203,7 +203,7 @@ export const PlaylistCoverModal: React.FC<PlaylistCoverModalProps> = ({
     }
     ctx.fillText('VYBE • HIGH FIDELITY AUDIO', size / 2, size - 36);
     ctx.restore();
-  };
+  }, [selectedGradient, sticker, showSticker, customText, subtitle, styleMode, bgImage]);
 
   // Ensure canvas paints cleanly on mount and whenever parameters change
   useEffect(() => {
@@ -212,7 +212,7 @@ export const PlaylistCoverModal: React.FC<PlaylistCoverModalProps> = ({
       renderCanvas();
     });
     return () => cancelAnimationFrame(raf);
-  }, [isOpen, selectedGradient, sticker, showSticker, customText, subtitle, styleMode, bgImage]);
+  }, [isOpen, renderCanvas]);
 
   if (!isOpen) return null;
 
